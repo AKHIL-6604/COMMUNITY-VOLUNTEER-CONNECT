@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NGO Profile & Event Photos</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f4f7fb; margin: 0; padding: 20px; }
+    .wrap { max-width: 800px; margin: 40px auto; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 6px 18px rgba(2,6,23,0.06); position: relative; }
+    h2 { text-align: center; margin-top: 0; }
+    label { display: block; margin: 10px 0 4px; }
+    input, textarea { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; }
+    textarea { resize: vertical; }
+    button { margin-top: 16px; padding: 10px 15px; background: #2b6cb0; color: #fff; border: none; border-radius: 4px; cursor: pointer; }
+    button:hover { background: #1e4e8c; }
+    .top-buttons { display: flex; justify-content: space-between; margin-bottom: 16px; }
+    .top-buttons button { padding: 6px 12px; font-size: 14px; background: #4a90e2; color: #fff; border: none; border-radius: 4px; cursor: pointer; }
+    .top-buttons button:hover { background: #3573b5; }
+
+    
+    .photos { margin-top: 20px; }
+    .photos h3 { margin-bottom: 10px; }
+    .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+    .photo-grid img { width: 100%; height: 120px; object-fit: cover; border-radius: 6px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top-buttons">
+      <div>
+        <button onclick="location.href='index.html'">Home</button>
+        <button onclick="location.href='editngoprofile.html'">Update Profile</button>
+      </div>
+      <button id="signOutBtn" style="background:#e53e3e;">Sign Out</button>
+    </div>
+
+    <h2>My Profile</h2>
+    <div>
+      <p><strong>Name:</strong> <span id="name"></span></p>
+      <p><strong>Email:</strong> <span id="email"></span></p>
+      <p><strong>Phone:</strong> <span id="phone"></span></p>
+      <p><strong>Address:</strong> <span id="address"></span></p>
+      <p><strong>Description:</strong> <span id="description"></span></p>
+      <p><strong>Website:</strong> <span id="website"></span></p>
+    </div>
+
+    
+    <div class="photos">
+      <h3>Volunteer Event Photos</h3>
+      <div class="photo-grid" id="photoGrid">Loading photos...</div>
+
+      <form id="photoUploadForm" style="margin-top: 15px;">
+        <label for="photo">Upload New Photo:</label>
+        <input type="file" id="photo" accept="image/*">
+        <button type="submit">Upload Photo</button>
+      </form>
+    </div>
+  </div>
+
+<script>
+const API = "http://localhost:5000";
+const token = localStorage.getItem("token");
+
+if(!token){
+  alert("Please log in first!");
+  location.href = "login.html";
+}
+
+document.getElementById("signOutBtn").onclick = () => {
+  localStorage.removeItem("token");
+  location.href = "index.html";
+};
+
+async function loadNGOProfile() {
+  try {
+    const res = await fetch(`${API}/me`, { headers: { "Authorization": "Bearer " + token } });
+    if(!res.ok) throw new Error("Failed to fetch profile");
+    const ngo = await res.json();
+
+    document.getElementById("name").innerText = ngo.name || '';
+    document.getElementById("email").innerText = ngo.email || '';
+    document.getElementById("phone").innerText = ngo.phone || '';
+    document.getElementById("address").innerText = ngo.address || '';
+    document.getElementById("description").innerText = ngo.description || '';
+    document.getElementById("website").innerText = ngo.website || '';
+  } catch(err){
+    console.error(err);
+    alert("Error loading profile");
+  }
+}
+
+
+async function loadEventPhotos() {
+  try {
+    const res = await fetch(`${API}/ngo-event-photos`, { headers: { "Authorization": "Bearer " + token } });
+    if(!res.ok) throw new Error("Failed to load photos");
+    const photos = await res.json();
+    const grid = document.getElementById("photoGrid");
+
+    if(!photos.length){
+      grid.innerHTML = "<div>No photos uploaded yet.</div>";
+      return;
+    }
+
+    grid.innerHTML = photos.map(p => `<img src="${API}/uploads/events/${p.filename}" alt="Event Photo">`).join("");
+  } catch(err){
+    console.error(err);
+    document.getElementById("photoGrid").innerText = "Error loading photos";
+  }
+}
+
+
+document.getElementById("photoUploadForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const fileInput = document.getElementById("photo");
+  if(!fileInput.files.length) return alert("Select a photo first");
+
+  const formData = new FormData();
+  formData.append("photo", fileInput.files[0]);
+
+  try {
+    const res = await fetch(`${API}/upload-event-photo`, {
+      method: "POST",
+      headers: { "Authorization": "Bearer " + token },
+      body: formData
+    });
+    const data = await res.json();
+    if(!res.ok) throw new Error(data.message || "Upload failed");
+
+    alert("Photo uploaded successfully!");
+    fileInput.value = "";
+    loadEventPhotos();
+  } catch(err){
+    console.error(err);
+    alert("Error uploading photo");
+  }
+});
+
+loadNGOProfile();
+loadEventPhotos();
+</script>
+</body>
+</html>

@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Community Volunteer Connect</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+
+    
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: white;
+      padding: 15px 60px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    nav .logo {
+      display: flex;
+      align-items: center;
+      font-size: 22px;
+      font-weight: bold;
+      color: #000;
+    }
+
+    nav .logo span {
+      color: #2dc5b3;
+      margin-left: 5px;
+    }
+
+    nav ul {
+      list-style: none;
+      display: flex;
+      gap: 25px;
+    }
+
+    nav ul li a {
+      text-decoration: none;
+      color: #333;
+      font-weight: 500;
+      transition: color 0.3s;
+    }
+
+    nav ul li a:hover {
+      color: #2dc5b3;
+    }
+
+    .nav-buttons a {
+      text-decoration: none;
+      margin-left: 20px;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-weight: 500;
+      transition: 0.3s;
+    }
+   
+
+
+    .login-btn {
+      color: #333;
+      border: 1px solid #ccc;
+    }
+
+    .login-btn:hover {
+      background: #f1f1f1;
+    }
+
+    .join-btn {
+      background: #2dc5b3;
+      color: white;
+    }
+
+    .join-btn:hover {
+      background: #23a998;
+    }
+    .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+
+    
+    .hero {
+      position: relative;
+      width: 100%;
+      height: 85vh;
+     background: url("logo.png.png") center/cover no-repeat;
+
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      color: white;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.4);
+    }
+
+    .hero-text {
+      position: relative;
+      padding: 0 80px;
+      max-width: 600px;
+      z-index: 2;
+    }
+
+    .hero-text h2 {
+      font-size: 46px;
+      line-height: 1.2;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    .hero-text span {
+      color: #2dc5b3;
+      font-style: italic;
+      font-weight: 600;
+    }
+
+    .hero-text p {
+      font-size: 18px;
+      margin-top: 10px;
+      color: #f0f0f0;
+    }
+
+    @media (max-width: 768px) {
+      nav { flex-direction: column; }
+      nav ul { flex-wrap: wrap; justify-content: center; }
+      .hero-text { padding: 0 20px; }
+      .hero-text h2 { font-size: 32px; }
+    }
+
+.dropdown { position: relative; }
+
+.dropdown-menu {
+  display: none;
+  position: absolute;
+  background: white;
+  top: 35px;
+  left: 0;
+  min-width: 150px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  border-radius: 6px;
+  overflow: hidden;
+  z-index: 999;
+}
+
+.dropdown-menu a {
+  display: block;
+  padding: 10px 15px;
+  text-decoration: none;
+  color: #333;
+  font-weight: 500;
+}
+
+.dropdown-menu a:hover {
+  background: #2dc5b3;
+  color: white;
+}
+
+
+.dropdown:hover .dropdown-menu { display: block; }
+
+.modal {
+  display: none;
+  position: fixed;
+  z-index: 1000;
+  left: 0; top: 0;
+  width: 100%; height: 100%;
+  background-color: rgba(0,0,0,0.5);
+  justify-content: center;
+  align-items: center;
+}
+
+.modal-content {
+  background: #fff;
+  padding: 20px 25px;
+  border-radius: 8px;
+  width: 90%;
+  max-width: 400px;
+  text-align: center;
+  position: relative;
+}
+
+.close {
+  position: absolute;
+  right: 15px;
+  top: 10px;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.star {
+  font-size: 30px;
+  color: #ccc;
+  cursor: pointer;
+  margin: 0 5px;
+}
+
+.star.selected {
+  color: gold;
+}
+
+button.submit-btn {
+  margin-top: 15px;
+  padding: 10px 20px;
+  background: #2dc5b3;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+
+  </style>
+  
+</head>
+<body>
+
+<nav>
+
+  <ul>
+    <li class="dropdown">
+      <a href="#">VOLUNTEER ▾</a>
+      <div class="dropdown-menu">
+        <a href="login.html">Sign in</a>
+        <a href="register.html">Register</a>
+      </div>
+    </li>
+
+    <li class="dropdown">
+      <a href="#">NGO ▾</a>
+      <div class="dropdown-menu">
+        <a href="login.html">Sign in</a>
+        <a href="register.html">Register</a>
+      </div>
+    </li>
+
+    <li class="dropdown">
+      <a href="#">ADMIN▾</a>
+      <div class="dropdown-menu">
+        <a href="adminlogin.html">Sign in</a>
+        <a href="adminreg.html">Register</a>
+      </div>
+    
+     <li class="dropdown">
+      <a href="#">OPPURTUNITIES ▾</a>
+      <div class="dropdown-menu">
+        <a href="LOGIN.html">create(ngo)</a>
+        <a href="opportunities.html">search(volunteers)</a>
+      </div>
+    </li>
+    <li><a href="aboutus.html">ABOUT US</a></li>
+  </ul>
+ <div class="nav-buttons">
+    <a id="helpBtn" class="login-btn">Help</a>
+    <a id="rateBtn" class="join-btn">Rate</a>
+  </div>
+</nav>
+
+
+<div id="helpModal" class="modal">
+  <div class="modal-content">
+    <span class="close" id="closeHelp">&times;</span>
+    <h2>Help Questions</h2>
+    <ul>
+      <li>How to use this platform?</li>
+      <li>How to contact support?</li>
+      <li>How to find volunteering opportunities?</li>
+    </ul>
+    <button>other issues?</button>
+    
+  </div>
+</div>
+
+
+<div id="rateModal" class="modal">
+  <div class="modal-content">
+    <span class="close" id="closeRate">&times;</span>
+    <h2>Rate Us</h2>
+    <div id="stars">
+      <span class="star" data-value="1">&#9733;</span>
+      <span class="star" data-value="2">&#9733;</span>
+      <span class="star" data-value="3">&#9733;</span>
+      <span class="star" data-value="4">&#9733;</span>
+      <span class="star" data-value="5">&#9733;</span>
+    </div>
+    <button class="submit-btn" id="submitRate">Submit</button>
+  </div>
+</div>
+
+<section class="hero">
+  <div class="hero-text">
+    <h2>Connecting <span>Volunteers</span> with <span>NGOs</span></h2>
+    <p>Join hands to create real change. Empower communities through action.</p>
+  </div>
+</section>
+
+
+<section style="display:flex; justify-content:center; gap:80px; padding:60px 0; background:#f9f9f9; text-align:center;">
+  
+  <div class="stats-container"></div>
+  <div class="stats-card">
+    <h1 id="volCount">0</h1>
+    <p>Registered Volunteers</p>
+  </div>
+  <div class="stats-card">
+    <h1 id="ngoCount">0</h1>
+    <p>Registered NGOs</p>
+  </div>
+  <div class="stats-card">
+    <h1 id="feedbackCount">0</h1>
+    <p>Feedbacks</p>
+  </div>
+
+</section>
+
+
+<section style="padding:60px 0; background:#fff; text-align:center;">
+  <h2 style="margin-bottom:25px;">What People Say</h2>
+
+  <div id="feedbackBox" style="max-width:600px; margin:auto; padding:20px; border-radius:10px; background:#f3fafb;">
+    <p id="feedbackText">"This platform helped me work with amazing NGOs and learn new things."</p>
+    <strong id="feedbackName">- Rahul, Volunteer</strong>
+    
+  </div>
+  <div id="button">
+     <a href="feedback.html"><button>give feedback</button></a>
+  </div>
+  
+</section>
+
+
+<footer style="padding:12px; text-align:center; background:#2dc5b3; color:#fff;">
+  ©2025 Community Volunteer Connect
+</footer>
+
+<script>
+
+document.querySelectorAll(".dropdown").forEach(drop => {
+  drop.addEventListener("click", function(e) {
+    e.stopPropagation();
+    closeAllDropdowns();
+    this.querySelector(".dropdown-menu").style.display = "block";
+  });
+});
+
+document.addEventListener("click", closeAllDropdowns);
+
+function closeAllDropdowns() {
+  document.querySelectorAll(".dropdown-menu").forEach(menu => menu.style.display = "none");
+}
+
+async function loadCounts() {
+  try {
+    const res = await fetch("http://localhost:5000/api/counts");
+    const data = await res.json();
+    console.log(data);
+
+    document.getElementById("volCount").innerText = data.volunteers ?? 0;
+    document.getElementById("ngoCount").innerText = data.ngos ?? 0;
+    document.getElementById("feedbackCount").innerText = data.feedback ?? 0;
+  } catch(err) {
+    console.log("Server not ready — using demo numbers", err);
+    document.getElementById("volCount").innerText = 123;
+    document.getElementById("ngoCount").innerText = 15;
+    document.getElementById("feedbackCount").innerText = 10;
+  }
+}
+
+loadCounts();
+
+
+const feedbacks = [
+  { text: "This platform helped me find local volunteering events easily!", name: "- Rahul, Volunteer" },
+  { text: "Great support and wonderful initiative. Found many dedicated volunteers.", name: "- Smile Foundation" },
+  { text: "Seamless process, very happy to contribute.", name: "- Ananya, Volunteer" }
+];
+
+let f = 0;
+setInterval(() => {
+  f = (f + 1) % feedbacks.length;
+  document.getElementById("feedbackText").innerText = feedbacks[f].text;
+  document.getElementById("feedbackName").innerText = feedbacks[f].name;
+}, 4000);
+
+
+
+document.getElementById('helpBtn').onclick = () => document.getElementById('helpModal').style.display = 'flex';
+document.getElementById('rateBtn').onclick = () => document.getElementById('rateModal').style.display = 'flex';
+
+document.getElementById('closeHelp').onclick = () => document.getElementById('helpModal').style.display = 'none';
+document.getElementById('closeRate').onclick = () => document.getElementById('rateModal').style.display = 'none';
+
+
+window.onclick = function(event) {
+  if (event.target.classList.contains('modal')) {
+    event.target.style.display = 'none';
+  }
+};
+
+const stars = document.querySelectorAll('#stars .star');
+let selectedRating = 0;
+
+stars.forEach(star => {
+  star.addEventListener('click', () => {
+    selectedRating = star.getAttribute('data-value');
+    stars.forEach(s => s.classList.remove('selected'));
+    for (let i = 0; i < selectedRating; i++) stars[i].classList.add('selected');
+  });
+});
+
+document.getElementById('submitRate').onclick = () => {
+  if (selectedRating === 0) {
+    alert('Please select a rating first!');
+  } else {
+    alert(`Thanks for rating us ${selectedRating} stars!`);
+    document.getElementById('rateModal').style.display = 'none';
+  }
+};
+
+document.getElementById('giveFeedbackBtn').addEventListener('click', () => {
+  const loggedInUser = JSON.parse(localStorage.getItem('loggedInUser'));
+
+  if (!loggedInUser) {
+   
+    localStorage.setItem('redirectAfterLogin', 'feedback.html');
+    alert("Please login first to give feedback");
+    window.location.href = 'feedback-login.html';
+  } else {
+    window.location.href = 'feedback.html';
+  }
+});
+
+</script>
+
+</body>
+
+</html>

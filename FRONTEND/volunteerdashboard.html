@@ -1,0 +1,140 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <title>Volunteer Dashboard</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <style>
+    body{font-family:Arial;background:#f4f7fb;margin:0}
+    .wrap{max-width:900px;margin:24px auto;padding:0 16px}
+    .card{background:#fff;padding:14px;border-radius:8px;box-shadow:0 6px 18px rgba(2,6,23,0.06);margin-bottom:12px}
+    a.button{padding:8px 10px;background:#2b6cb0;color:#fff;border-radius:6px;text-decoration:none}
+    .app-item{border-top:1px solid #e2e8f0;padding:8px 0;}
+    .rec-item{border-bottom:1px solid #e2e8f0;padding:8px 0;}
+    button.applyBtn{padding:6px 8px;background:#2b6cb0;color:#fff;border:none;border-radius:4px;cursor:pointer;}
+    button.applyBtn:hover{background:#1e4a86;}
+    .status-pill { display:inline-block; padding:4px 8px; border-radius:6px; font-size:12px; margin-left:6px; }
+    .status-pending { background:#f0ad4e; color:#fff; }
+    .status-accepted { background:#38a169; color:#fff; }
+    .status-rejected { background:#e53e3e; color:#fff; }
+  </style>
+</head>
+<body>
+  <button id="signOutBtn" style="
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      padding: 8px 14px;
+      background: #e53e3e;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      z-index: 1000;
+  ">Sign Out</button>
+  <div class="wrap">
+    <h2>My Dashboard (Volunteer)</h2>
+    <div style="margin-bottom:8px">
+      <a class="button" href="volunteerprofile.html">Profile</a>
+    </div>
+
+    <div id="recs" class="card">Loading recommendations...</div>
+    <div id="apps" class="card">Loading your applications...</div>
+  </div>
+
+<script>
+const API = 'http://localhost:5000';
+const token = localStorage.getItem('token');
+
+if(!token){
+  alert("Please login first!");
+  location.href = "login.html";
+}
+
+
+async function loadRecs(){
+  try{
+    const res = await fetch(`${API}/opportunities`, { headers:{ 'Authorization':'Bearer '+token } });
+    const list = await res.json();
+    const recsDiv = document.getElementById('recs');
+
+    if(!Array.isArray(list) || list.length === 0){
+      recsDiv.innerHTML = '<h3>Recommended</h3><div>No recommendations</div>';
+      return;
+    }
+
+    recsDiv.innerHTML = '<h3>Recommended Opportunities</h3>' +
+      list.slice(0,5).map(o=>`
+        <div class="rec-item">
+          <strong>${o.title}</strong> — ${o.location || 'N/A'} 
+          <button class="applyBtn" data-id="${o.id}">View & Apply</button>
+        </div>
+      `).join('');
+
+   
+    document.querySelectorAll('.applyBtn').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const id = btn.getAttribute('data-id');
+        window.location.href = `apply.html?id=${id}`;
+      });
+    });
+
+  }catch(e){
+    console.error(e);
+    document.getElementById('recs').innerText='Error loading recommendations';
+  }
+}
+
+
+async function loadApps(){
+  try{
+    const res = await fetch(`${API}/my-applications`, { headers:{ 'Authorization':'Bearer '+token } });
+    if(!res.ok) {
+      console.error('Failed to load my-applications', await res.text());
+      document.getElementById('apps').innerHTML = '<h3>Your Applications</h3><div>Error loading applications</div>';
+      return;
+    }
+
+    const apps = await res.json();
+    const appsDiv = document.getElementById('apps');
+
+    if(!apps || apps.length === 0){
+      appsDiv.innerHTML='<h3>Your Applications</h3><div>No applications yet</div>';
+      return;
+    }
+
+    appsDiv.innerHTML = '<h3>Your Applications</h3>' +
+      apps.map(a=>{
+        const status = (a.status || 'Pending');
+        const cls = status.toLowerCase() === 'accepted' ? 'status-accepted'
+                  : status.toLowerCase() === 'rejected' ? 'status-rejected'
+                  : 'status-pending';
+        return `
+          <div class="app-item">
+            <strong>${a.title}</strong>
+            <span class="status-pill ${cls}">${status}</span><br>
+            <b>Location:</b> ${a.location || 'N/A'}<br>
+            <b>Event Date:</b> ${a.event_date ? new Date(a.event_date).toLocaleDateString() : 'N/A'}<br>
+            <b>Notes:</b> ${a.notes || 'None'}<br>
+            <b>Applied At:</b> ${a.applied_at ? new Date(a.applied_at).toLocaleString() : 'N/A'}
+          </div>
+        `;
+      }).join('');
+
+  }catch(e){
+    console.error(e);
+    document.getElementById('apps').innerText='Error loading applications';
+  }
+}
+document.getElementById("signOutBtn").onclick = () => {
+  localStorage.removeItem("token");
+  location.href = "index.html";
+};
+
+
+
+loadRecs();
+loadApps();
+</script>
+</body>
+</html>

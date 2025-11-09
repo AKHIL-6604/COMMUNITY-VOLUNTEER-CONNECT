@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edit Opportunity</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f4f7fb; margin: 0; padding: 20px; }
+    .wrap { max-width: 600px; margin: 0 auto; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 6px 18px rgba(2,6,23,0.06); }
+    h2 { text-align: center; }
+    form input, form textarea { width: 100%; padding: 8px; margin: 8px 0; border-radius: 4px; border: 1px solid #ccc; }
+    form button { padding: 10px 15px; background: #2b6cb0; color: #fff; border: none; border-radius: 5px; cursor: pointer; }
+    form button:hover { background: #1e4e8c; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h2>Edit Opportunity</h2>
+    <form id="editOppForm">
+      <input type="text" id="title" placeholder="Title" required>
+      <textarea id="description" placeholder="Description" rows="4" required></textarea>
+      <input type="text" id="location" placeholder="Location" required>
+      <input type="text" id="skillsRequired" placeholder="Skills Required" required>
+      <input type="date" id="event_date" required>
+      <input type="number" id="seats" placeholder="Seats" required>
+      <button type="submit">Update Opportunity</button>
+    </form>
+  </div>
+
+  <script>
+    const API = "http://localhost:5000";
+    const token = localStorage.getItem("token");
+
+    // Get Opportunity ID from URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const oppId = urlParams.get("id");
+
+    if(!token) {
+      alert("Please login first!");
+      location.href = "login.html";
+    }
+
+    // Load opportunity data to pre-fill form
+    async function loadOpportunity() {
+      try {
+        const res = await fetch(`${API}/opportunities`, { headers: { Authorization: "Bearer " + token } });
+        const data = await res.json();
+        const opp = data.find(o => o.id == oppId);
+        if(!opp) { alert("Opportunity not found"); return; }
+
+        document.getElementById("title").value = opp.title;
+        document.getElementById("description").value = opp.description;
+        document.getElementById("location").value = opp.location;
+        document.getElementById("skillsRequired").value = opp.skills_required;
+        document.getElementById("event_date").value = opp.event_date ? opp.event_date.split("T")[0] : '';
+        document.getElementById("seats").value = opp.seats;
+      } catch(err) {
+        console.error(err);
+        alert("Failed to load opportunity");
+      }
+    }
+
+    // Handle form submission
+    document.getElementById("editOppForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const updated = {
+        title: document.getElementById("title").value,
+        description: document.getElementById("description").value,
+        location: document.getElementById("location").value,
+        skillsRequired: document.getElementById("skillsRequired").value,
+         
+        event_date: document.getElementById("event_date").value,
+
+        seats: document.getElementById("seats").value
+
+      };
+
+      try {
+        const res = await fetch(`${API}/opportunities/${oppId}`, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: "Bearer " + token
+          },
+          body: JSON.stringify(updated)
+        });
+
+        const data = await res.json();
+        if(!res.ok) throw new Error(data.message || "Failed to update opportunity");
+
+        alert(data.message);
+        window.location.href = "ngodashboard.html"; // Redirect to dashboard
+      } catch(err) {
+        console.error(err);
+        alert("Error updating opportunity: " + err.message);
+      }
+    });
+
+    loadOpportunity();
+  </script>
+</body>
+</html>

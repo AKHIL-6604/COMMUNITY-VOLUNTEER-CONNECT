@@ -1,0 +1,108 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <title>Opportunities - Community Volunteer Connect</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <style>
+    body{font-family:Arial;background:#f4f7fb;margin:0}
+    header{background:#2b6cb0;color:#fff;padding:12px 16px}
+    .wrap{max-width:1000px;margin:24px auto;padding:0 16px}
+    .list{display:grid;gap:12px}
+    .opp{background:#fff;padding:14px;border-radius:8px;box-shadow:0 6px 18px rgba(2,6,23,0.06)}
+    .meta{font-size:13px;color:#334155}
+    a.button{display:inline-block;margin-top:8px;padding:6px 8px;background:#2b6cb0;color:#fff;border-radius:6px;text-decoration:none}
+    .top{display:flex;gap:8px;align-items:center}
+  </style>
+</head>
+<body>
+  <header>
+    <div style="max-width:1000px;margin:0 auto;display:flex;justify-content:space-between;align-items:center">
+      <div><strong>Community Volunteer Connect</strong></div>
+      <div>
+        <a href="index.html" style="color:#fff;margin-right:12px">Home</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="top">
+      <h2>Opportunities</h2>
+    </div>
+
+    <div style="margin-top:12px">
+      <input id="q" placeholder="Search by title" style="padding:8px;width:300px;border-radius:6px;border:1px solid #cbd5e1"/>
+      <button id="searchBtn" style="padding:8px 10px;margin-left:8px;border-radius:6px;background:#2b6cb0;color:#fff;border:none;">Search</button>
+    </div>
+
+    <div id="opportunitiesList" class="list" style="margin-top:16px"></div>
+  </main>
+
+<script>
+const API = "http://localhost:5000";
+let allOpportunities = [];
+
+async function loadOpportunities() {
+  try {
+    const res = await fetch(`${API}/opportunities`);
+    const data = await res.json();
+    allOpportunities = data; // store for search filtering
+    renderOpportunities(data);
+  } catch (err) {
+    console.error("Error loading opportunities:", err);
+  }
+}
+
+function renderOpportunities(list) {
+  const container = document.getElementById("opportunitiesList");
+  container.innerHTML = "";
+
+  if (list.length === 0) {
+    container.innerHTML = `<p>No opportunities found.</p>`;
+    return;
+  }
+
+  list.forEach(o => {
+    const card = document.createElement("div");
+    card.className = "opp";
+    card.innerHTML = `
+      <h3>${o.title}</h3>
+      <p>${o.description}</p>
+      <p><b>Location:</b> ${o.location}</p>
+      <p><b>NGO:</b> ${o.ngo_name}</p>
+      <p><b>Date:</b> ${o.event_date || "Not specified"}</p>
+      <p><b>Seats:</b> ${o.seats}</p>
+      <button onclick="applyNow(${o.id})">Apply</button>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function applyNow(opportunityId) {
+  const token = localStorage.getItem("token");
+  const role = localStorage.getItem("role");
+
+  if (token && role === "volunteer") {
+    window.location.href = `apply.html?opp=${opportunityId}`;
+  } else {
+    alert("Please login as a volunteer to apply.");
+    window.location.href = `login.html?opp=${opportunityId}`;
+  }
+}
+
+
+document.getElementById("searchBtn").addEventListener("click", () => {
+  const q = document.getElementById("q").value.toLowerCase().trim();
+  const filtered = allOpportunities.filter(o => o.title.toLowerCase().includes(q));
+  renderOpportunities(filtered);
+});
+
+
+document.getElementById("q").addEventListener("keypress", (e) => {
+  if (e.key === "Enter") document.getElementById("searchBtn").click();
+});
+
+loadOpportunities();
+</script>
+</body>
+</html>

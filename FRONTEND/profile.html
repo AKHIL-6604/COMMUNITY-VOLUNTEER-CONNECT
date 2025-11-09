@@ -1,0 +1,45 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <title>Profile - Community Volunteer Connect</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <style>
+    body{font-family:Arial;background:#f4f7fb;margin:0}
+    .wrap{max-width:700px;margin:36px auto;padding:0 16px}
+    .card{background:#fff;padding:18px;border-radius:8px;box-shadow:0 6px 18px rgba(2,6,23,0.06)}
+    button{padding:8px 10px;border-radius:6px;background:#ef4444;color:#fff;border:none}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a href="index.html">&larr; Home</a>
+    <div id="card" class="card" style="margin-top:12px">Loading...</div>
+  </div>
+  
+
+<script>
+async function load(){
+  try {
+    const token = localStorage.token;
+    if (!token) { document.getElementById('card').innerHTML = 'Not logged in. <a href="login.html">Login</a>'; return; }
+    const res = await fetch('http://localhost:5000/profile', { headers:{ 'Authorization':'Bearer '+token }});
+    const json = await res.json();
+    if (!res.ok) throw new Error(json.message || JSON.stringify(json));
+    document.getElementById('card').innerHTML = `
+      <h2>${json.name}</h2>
+      <div><strong>Email:</strong> ${json.email}</div>
+      <div><strong>Role:</strong> ${json.role}</div>
+      <div><strong>Location:</strong> ${json.location || '-'}</div>
+      <div style="margin-top:12px"><button id="logout">Logout</button></div>
+    `;
+    document.getElementById('logout').addEventListener('click', () => { localStorage.removeItem('token'); location.href='index.html'; });
+  } catch(err){
+    document.getElementById('card').innerText = 'Error loading profile';
+    console.error(err);
+  }
+}
+load();
+</script>
+</body>
+</html>

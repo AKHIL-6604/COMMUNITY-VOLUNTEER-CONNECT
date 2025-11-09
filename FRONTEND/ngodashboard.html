@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NGO Dashboard</title>
+<style>
+  
+  * { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+  body {
+    background: #f4f7fb;
+    margin: 0;
+    padding: 20px;
+    color: #1e293b;
+  }
+  h2, h3 { color: #2b6cb0; margin-bottom: 12px; }
+  
+  
+  .wrap {
+    max-width: 1000px;
+    margin: 24px auto;
+    padding: 0 16px;
+  }
+
+  a.button, button {
+    display: inline-block;
+    padding: 8px 12px;
+    background: #2b6cb0;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    text-decoration: none;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.25s ease;
+  }
+  a.button:hover, button:hover {
+    background: #1e3a8a;
+    transform: translateY(-1px);
+  }
+  button[disabled], button[disabled]:hover {
+    background: #94a3b8;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  
+  .card {
+    background: #fff;
+    padding: 18px 20px;
+    border-radius: 10px;
+    box-shadow: 0 6px 18px rgba(2, 6, 23, 0.08);
+    margin-bottom: 20px;
+    transition: transform 0.2s ease;
+  }
+  .card:hover {
+    transform: translateY(-2px);
+  }
+
+  .app-item {
+    border-top: 1px solid #e2e8f0;
+    padding: 10px 0;
+    line-height: 1.6;
+  }
+  .app-item strong { color: #1e3a8a; }
+  .app-item em { color: #2b6cb0; }
+
+  
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 12px;
+    background: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 6px 18px rgba(2,6,23,0.06);
+  }
+  th, td {
+    padding: 10px 12px;
+    text-align: left;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  th {
+    background: #2b6cb0;
+    color: white;
+    text-transform: uppercase;
+    font-size: 13px;
+    letter-spacing: 0.5px;
+  }
+  tr:hover td {
+    background: #f8fafc;
+  }
+
+  #signOutBtn {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    padding: 8px 14px;
+    background: #ef4444;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    z-index: 1000;
+    font-weight: 500;
+    transition: background 0.3s ease;
+  }
+  #signOutBtn:hover {
+    background: #dc2626;
+  }
+
+  
+  #volunteerModal {
+    display: none;
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.5);
+    justify-content: center; align-items: center;
+    z-index: 999;
+  }
+  #volunteerModal .modal-content {
+    background: #fff;
+    padding: 25px;
+    border-radius: 10px;
+    width: 450px;
+    position: relative;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+    animation: fadeIn 0.3s ease;
+  }
+  #volunteerModal .close {
+    position: absolute;
+    top: 10px;
+    right: 15px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 18px;
+    color: #64748b;
+  }
+  #volunteerModal .close:hover { color: #000; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+  }
+</style>
+</head>
+<body>
+
+<button id="signOutBtn">Sign Out</button>
+
+<div class="wrap">
+  <h2> My Dashboard (NGO)</h2>
+  <div style="margin-bottom:8px">
+    <a class="button" href="createoppp.html">Create Opportunity</a>
+    <a class="button" href="ngoprofile.html">My Profile</a>
+  </div>
+
+  
+  <div id="ngo-applications-card" class="card">
+    <h3>Applications to Your Opportunities</h3>
+    <div id="ngoApplications">Loading applications...</div>
+  </div>
+
+  
+  <h3>My Opportunities</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Title</th>
+        <th>Location</th>
+        <th>Skills</th>
+        <th>Date</th>
+        <th>Seats</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody id="oppTable"></tbody>
+  </table>
+</div>
+
+
+<div id="volunteerModal">
+  <div class="modal-content">
+    <span class="close" id="closeModal">&times;</span>
+    <h3>Volunteer Details</h3>
+    <p><strong>Name:</strong> <span id="volName"></span></p>
+    <p><strong>Email:</strong> <span id="volEmail"></span></p>
+    <p><strong>Phone:</strong> <span id="volPhone"></span></p>
+    <p><strong>Age:</strong> <span id="volAge"></span></p>
+    <p><strong>Gender:</strong> <span id="volGender"></span></p>
+    <p><strong>Location:</strong> <span id="volLocation"></span></p>
+    <p><strong>Full Address:</strong> <span id="volAddress"></span></p>
+    <p><strong>Skills:</strong> <span id="volSkills"></span></p>
+  </div>
+</div>
+
+<script>
+const token = localStorage.getItem("token");
+const API = "http://localhost:5000";
+
+if(!token){ alert("Please log in first!"); location.href="login.html"; }
+
+
+document.getElementById("signOutBtn").onclick = () => {
+  localStorage.removeItem("token");
+  location.href = "index.html";
+};
+
+
+async function loadOpportunities() {
+  try {
+    const res = await fetch(`${API}/ngos/opportunities`, { headers:{ "Authorization":"Bearer "+token } });
+    const data = await res.json();
+    const table = document.getElementById("oppTable");
+    table.innerHTML = "";
+    data.forEach(op => {
+      table.innerHTML += `
+        <tr>
+          <td>${op.title}</td>
+          <td>${op.location}</td>
+          <td>${op.skills_required}</td>
+          <td>${op.event_date ? new Date(op.event_date).toLocaleDateString() : 'N/A'}</td>
+          <td>${op.seats}</td>
+          <td>
+            <button onclick="editOpportunity(${op.id})">Edit</button>
+            <button onclick="deleteOpportunity(${op.id})" style="color:red;">Delete</button>
+          </td>
+        </tr>
+      `;
+    });
+  } catch(err) { console.error(err); alert("Error loading opportunities"); }
+}
+function editOpportunity(id){ window.location.href = `editcreateopp.html?id=${id}`; }
+async function deleteOpportunity(id){
+  if(!confirm("Delete this opportunity?")) return;
+  try {
+    const res = await fetch(`${API}/opportunities/${id}`,{ method:"DELETE", headers:{ "Authorization":"Bearer "+token }});
+    const data = await res.json();
+    alert(data.message);
+    loadOpportunities();
+  } catch(err){ alert("Delete failed"); }
+}
+
+async function loadNgoApplications() {
+  try {
+    const res = await fetch(`${API}/ngo-applications`, {
+      headers: { Authorization: "Bearer " + token },
+    });
+    const apps = await res.json();
+    const container = document.getElementById("ngoApplications");
+    if (!apps || apps.length === 0) {
+      container.innerHTML = "<div>No applications yet</div>";
+      return;
+    }
+
+    container.innerHTML = apps
+      .map(a => {
+        const disableButtons = a.status === "Accepted" || a.status === "Rejected" ? "disabled" : "";
+        return `
+        <div class="app-item">
+          <strong>${a.volunteer_name}</strong> applied for <em>${a.opportunity_title}</em><br>
+          <b>Email:</b> ${a.email || "N/A"}<br>
+         
+          <b>Skills:</b> ${a.skills || "N/A"}<br>
+          <b>Notes:</b> ${a.notes || "None"}<br>
+          <b>Applied At:</b> ${a.applied_at ? new Date(a.applied_at).toLocaleString() : "N/A"}<br>
+          <b>Status:</b> <span id="status-${a.application_id}">${a.status || "Pending"}</span><br>
+          <div style="margin-top:6px;">
+            <button onclick="updateApplicationStatus(${a.application_id},'Accepted')" ${disableButtons}>Accept</button>
+            <button onclick="updateApplicationStatus(${a.application_id},'Rejected')" style="color:red;" ${disableButtons}>Reject</button>
+          </div>
+        </div>
+      `;
+      })
+      .join("");
+  } catch (err) {
+    console.error("Error loading applications", err);
+    container.innerText = "Error loading applications";
+  }
+}
+
+
+
+async function updateApplicationStatus(appId, status) {
+  if (!confirm(`Mark application ${appId} as ${status}?`)) return;
+
+  try {
+    const res = await fetch(`${API}/applications/${appId}/status`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+      body: JSON.stringify({ status })
+    });
+
+    const data = await res.json();
+    if (!res.ok) {
+      alert("Failed: " + (data.message || JSON.stringify(data)));
+      return;
+    }
+
+  
+    document.getElementById(`status-${appId}`).innerText = status;
+
+    
+    const container = document.getElementById(`status-${appId}`).closest(".app-item");
+    const buttons = container.querySelectorAll("button");
+    buttons.forEach(btn => btn.disabled = true);
+
+    alert(data.message || `Application ${status}`);
+    
+
+
+  } catch (err) {
+    console.error(err);
+    alert("Server error");
+  }
+}
+
+
+
+
+
+loadOpportunities();
+loadNgoApplications();
+</script>
+</body>
+</html>

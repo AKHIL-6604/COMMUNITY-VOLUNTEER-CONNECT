@@ -1,0 +1,128 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <title>Apply for Opportunity</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <style>
+    body{font-family:Arial;background:#f7fafc;margin:0;padding:0;}
+    .wrap{max-width:600px;margin:50px auto;padding:16px;}
+    form{background:#fff;padding:16px;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.06);}
+    textarea{width:100%;padding:8px;margin-top:8px;border-radius:6px;border:1px solid #e2e8f0;}
+    button{margin-top:12px;padding:10px;border:none;border-radius:6px;background:#2b6cb0;color:white;cursor:pointer;}
+    button:hover{background:#1e4a86;}
+    button:disabled{background:#ccc;cursor:not-allowed;}
+    .msg{margin-top:12px;font-weight:bold;}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h2>Apply for Opportunity</h2>
+    <div id="opp-details">Loading opportunity details...</div>
+
+    <form id="applyForm">
+      <label>Additional Notes (Not saved yet, future feature)
+        <textarea id="notes" rows="4" placeholder=""></textarea>
+      </label>
+      <button type="submit" id="applyBtn">Apply</button>
+      <div class="msg" id="msg"></div>
+    </form>
+  </div>
+
+<script>
+const API = "http://localhost:5000";
+const msg = document.getElementById("msg");
+const oppDetailsDiv = document.getElementById("opp-details");
+const applyBtn = document.getElementById("applyBtn");
+
+const urlParams = new URLSearchParams(window.location.search);
+const opportunityId = urlParams.get("id");
+const token = localStorage.getItem("token");
+
+if (!token) {
+  alert("Please login first!");
+  location.href = "login.html?opp=" + opportunityId;
+}
+
+// ✅ Check if already applied
+async function checkAlreadyApplied() {
+  try {
+    const res = await fetch(`${API}/my-applications`, {
+      headers: { "Authorization": "Bearer " + token }
+    });
+    const apps = await res.json();
+
+    const applied = apps.some(a => String(a.opportunity_id) === String(opportunityId));
+    if (applied) {
+      applyBtn.disabled = true;
+      msg.textContent = "You have already applied for this opportunity.";
+      msg.style.color = "red";
+    }
+  } catch (err) {
+    console.error(err);
+  }
+}
+
+// ✅ Load single opportunity details
+async function loadOpportunity() {
+  try {
+    const res = await fetch(`${API}/opportunities`, {
+      headers: { "Authorization": "Bearer " + token }
+    });
+    const opportunities = await res.json();
+
+    const opp = opportunities.find(o => String(o.id) === String(opportunityId));
+
+    if (!opp) {
+      oppDetailsDiv.innerHTML = "Opportunity not found!";
+      applyBtn.style.display = "none";
+      return;
+    }
+
+    oppDetailsDiv.innerHTML = `
+      <h3>${opp.title}</h3>
+      <p>${opp.description}</p>
+      <p><b>Location:</b> ${opp.location || 'N/A'}</p>
+      <p><b>Event Date:</b> ${opp.event_date ? new Date(opp.event_date).toLocaleDateString() : 'N/A'}</p>
+      <p><b>NGO:</b> ${opp.ngo_name}</p>
+      <p><b>Seats:</b> ${opp.seats || 'N/A'}</p>
+    `;
+  } catch (err) {
+    oppDetailsDiv.innerText = "Error loading opportunity details.";
+  }
+}
+
+// ✅ Submit form → Apply
+document.getElementById("applyForm").addEventListener("submit", async e => {
+  e.preventDefault();
+
+  try {
+    const res = await fetch(`${API}/apply`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + token
+      },
+      body: JSON.stringify({ opportunity_id: opportunityId }) // ✅ notes removed
+    });
+
+    const data = await res.json();
+
+    if (res.ok) {
+      alert("✅ Application submitted!\nRedirecting to dashboard...");
+      location.href = "volunteerdashboard.html";
+    } else {
+      msg.textContent = data.message || "Error applying";
+      msg.style.color = "red";
+    }
+  } catch (err) {
+    msg.textContent = "Server error";
+    msg.style.color = "red";
+  }
+});
+
+loadOpportunity();
+checkAlreadyApplied();
+</script>
+</body>
+</html>

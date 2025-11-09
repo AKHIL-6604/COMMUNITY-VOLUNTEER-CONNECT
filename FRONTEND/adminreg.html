@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Register - Community Volunteer Connect</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <style>
+    * {
+      margin: 0; padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: url('hero.jpg') center/cover no-repeat;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      color: #333;
+    }
+
+    body::after {
+      content: "";
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.4);
+      z-index: 0;
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 420px;
+      width: 100%;
+      background: rgba(255,255,255,0.95);
+      padding: 30px 25px;
+      border-radius: 10px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+    }
+
+    h2 {
+      text-align: center;
+      color: #2dc5b3;
+      margin-bottom: 15px;
+    }
+
+    label {
+      display: block;
+      margin-top: 12px;
+      font-weight: 500;
+      color: #333;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      margin-top: 6px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 15px;
+      outline: none;
+      transition: border 0.3s;
+    }
+
+    input:focus {
+      border-color: #2dc5b3;
+      box-shadow: 0 0 4px rgba(45,197,179,0.5);
+    }
+
+    button {
+      margin-top: 18px;
+      padding: 10px 14px;
+      background: #2dc5b3;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      font-weight: 500;
+      cursor: pointer;
+      width: 100%;
+      transition: background 0.3s;
+    }
+
+    button:hover { background: #23a998; }
+
+    p.msg {
+      margin-top: 12px;
+      text-align: center;
+      color: #d33;
+      font-weight: 500;
+    }
+
+    .wrap p {
+      text-align: center;
+      margin-top: 15px;
+      color: #333;
+    }
+
+    .wrap p a {
+      color: #2dc5b3;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .wrap p a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 600px) {
+      .wrap {
+        margin: 20px;
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h2>Admin Registration</h2>
+    <form id="adminRegisterForm">
+      <label>Name: <input name="name" required></label>
+      <label>Email: <input name="email" type="email" required></label>
+      <label>Phone Number: <input name="phone" type="tel" pattern="[0-9]{10}" placeholder="10-digit number" required></label>
+      <label>Password: <input name="password" type="password" required></label>
+      <button type="submit">Register</button>
+      <p id="msg"></p>
+    </form>
+    <p>Already registered? <a href="adminlogin.html">Login here</a></p>
+  </div>
+
+<script>
+const API = "http://localhost:5000";
+document.getElementById("adminRegisterForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const body = Object.fromEntries(new FormData(e.target).entries());
+  body.role = "admin"; 
+
+  try {
+    const res = await fetch(`${API}/register`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    });
+
+    const json = await res.json();
+    if (!res.ok) throw new Error(json.message || "Registration failed");
+    document.getElementById("msg").textContent = "Admin registered successfully!";
+    document.getElementById("msg").style.color = "green";
+    e.target.reset();
+
+    setTimeout(() => (window.location.href = "adminlogin.html"), 1000);
+  } catch (err) {
+    document.getElementById("msg").textContent = err.message;
+    document.getElementById("msg").style.color = "red";
+  }
+});
+</script>
+</body>
+</html>

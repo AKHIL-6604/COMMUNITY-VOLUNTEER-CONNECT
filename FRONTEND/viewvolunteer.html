@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Volunteer Profile</title>
+<style>
+  body { font-family: Arial, sans-serif; background:#f4f7fb; margin:0; padding:20px; }
+  .wrap { max-width:600px; margin:40px auto; background:#fff; padding:20px; border-radius:8px; box-shadow:0 6px 18px rgba(2,6,23,0.06); }
+  h2 { text-align:center; margin-top:0; color:#2b6cb0; }
+  .info p { margin:8px 0; font-size:16px; }
+  .info span { font-weight:bold; color:#2b6cb0; }
+  .top-bar { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+  .signout-btn { background:#e53e3e; color:white; border:none; border-radius:4px; padding:6px 12px; cursor:pointer; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top-bar">
+      <h2>Volunteer Profile</h2>
+      <button id="signOutBtn" class="signout-btn">Sign Out</button>
+    </div>
+
+    <div class="info">
+      <p><span>Name:</span> <span id="name"></span></p>
+      <p><span>Email:</span> <span id="email"></span></p>
+      <p><span>Phone:</span> <span id="phone"></span></p>
+      <p><span>Age:</span> <span id="age"></span></p>
+      <p><span>Gender:</span> <span id="gender"></span></p>
+      <p><span>Location:</span> <span id="location"></span></p>
+      <p><span>Full Address:</span> <span id="address"></span></p>
+      <p><span>Skills:</span> <span id="skills"></span></p>
+    </div>
+  </div>
+
+<script>
+const API = "http://localhost:5000";
+const token = localStorage.getItem("token");
+if(!token){ alert("Please log in first!"); location.href="login.html"; }
+
+// Sign out
+document.getElementById("signOutBtn").onclick = () => {
+  localStorage.removeItem("token");
+  location.href = "index.html";
+};
+
+// Get volunteer ID from query string
+const params = new URLSearchParams(window.location.search);
+const volId = params.get("id");
+if(!volId){ alert("No volunteer ID provided"); location.href="ngodashboard.html"; }
+
+async function loadVolunteer(){
+  try{
+    const res = await fetch(`${API}/volunteer/${volId}`, { headers: { "Authorization": "Bearer " + token } });
+    if(!res.ok) throw new Error("Volunteer not found");
+    const vol = await res.json();
+
+    document.getElementById("name").innerText = vol.name || "";
+    document.getElementById("email").innerText = vol.email || "";
+    document.getElementById("phone").innerText = vol.phone || "";
+    document.getElementById("age").innerText = vol.age || "";
+    document.getElementById("gender").innerText = vol.gender || "";
+    document.getElementById("location").innerText = vol.location || "";
+    document.getElementById("address").innerText = vol.address || "";
+    document.getElementById("skills").innerText = vol.skills || "";
+  } catch(err){
+    console.error(err);
+    alert("Error loading volunteer details");
+    location.href="ngodashboard.html";
+  }
+}
+
+loadVolunteer();
+</script>
+</body>
+</html>

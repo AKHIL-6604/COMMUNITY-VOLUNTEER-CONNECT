@@ -1,0 +1,134 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <title>Feedback - Community Volunteer Connect</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <style>
+    body { font-family: Arial; background: #f7fafc; }
+    .wrap { max-width: 600px; margin: 36px auto; padding: 16px; }
+    form { background: #fff; padding: 16px; border-radius: 8px; box-shadow: 0 6px 18px rgba(2,6,23,0.06); }
+    input, textarea, select { width: 100%; padding: 8px; margin-top: 8px; border-radius: 6px; border: 1px solid #e2e8f0; }
+    button { margin-top: 12px; padding: 10px; background: #2b6cb0; color: #fff; border: none; border-radius: 6px; cursor:pointer; }
+    #msg { margin-top: 10px; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <h2>Submit Feedback</h2>
+  <form id="fb">
+    <label>To User
+      <select name="toUserId" id="userSelect" required>
+        <option value="">Loading users...</option>
+      </select>
+    </label>
+    <label>Rating
+      <select name="rating">
+        <option>5</option>
+        <option>4</option>
+        <option>3</option>
+        <option>2</option>
+        <option>1</option>
+      </select>
+    </label>
+    <label>Comment
+      <textarea name="comment" rows="4"></textarea>
+    </label>
+    <button type="submit">Send Feedback</button>
+    <div id="msg"></div>
+  </form>
+</div>
+
+<script>
+const API = "http://localhost:5000";
+const token = localStorage.getItem("feedbackToken"); // Use feedback-specific token
+const userSelect = document.getElementById("userSelect");
+const msgDiv = document.getElementById("msg");
+
+// Redirect if not logged in
+if(!token){
+  alert('Login first');
+  location.href='feedlogin.html';
+}
+
+// Get current user role
+async function getCurrentUserRole() {
+  try {
+    const res = await fetch(`${API}/me`, {
+      headers: { "Authorization": "Bearer " + token }
+    });
+    if(!res.ok) throw new Error("Failed to fetch current user");
+    return (await res.json()).role;
+  } catch(err) {
+    console.error(err);
+    alert("Cannot determine your role. Login again.");
+    location.href='feedlogin.html';
+  }
+}
+
+// Load users based on current role
+async function loadUsers() {
+  const role = await getCurrentUserRole();
+  let targetRole = role === "volunteer" ? "ngo" : "volunteer"; // show only opposite role
+  try {
+    const res = await fetch(`${API}/all-users?role=${targetRole}`, {
+      headers: { "Authorization": "Bearer " + token }
+    });
+    if(!res.ok) throw new Error(`Failed to fetch users: ${res.status}`);
+    const users = await res.json();
+    if(users.length === 0){
+      userSelect.innerHTML = `<option value="">No users found</option>`;
+      return;
+    }
+    userSelect.innerHTML = `<option value="">-- Select User --</option>`;
+    users.forEach(u => {
+      userSelect.innerHTML += `<option value="${u.id}">${u.name}</option>`;
+    });
+  } catch(err){
+    console.error(err);
+    userSelect.innerHTML = `<option value="">Error loading users</option>`;
+    msgDiv.textContent = "Failed to load users. Check console.";
+  }
+}
+
+// Submit feedback
+document.getElementById('fb').addEventListener('submit', async e => {
+  e.preventDefault();
+  msgDiv.textContent = "";
+
+  const formData = Object.fromEntries(new FormData(e.target).entries());
+  if(!formData.toUserId) { msgDiv.textContent = "Select a user first"; return; }
+
+  try {
+    const res = await fetch(`${API}/feedback`, {
+      method:'POST',
+      headers:{
+        'Content-Type':'application/json',
+        'Authorization':'Bearer ' + token
+      },
+      body: JSON.stringify(formData)
+    });
+
+    const json = await res.json();
+    if(!res.ok) throw new Error(json.message || JSON.stringify(json));
+
+    msgDiv.textContent = "Feedback sent successfully! Logging out...";
+    
+   
+    localStorage.removeItem("feedbackToken");
+    setTimeout(() => {
+      location.href = "index.html"; // Dashboard or home page
+    }, 1500);
+
+  } catch(err){
+    console.error(err);
+    msgDiv.textContent = "Error: " + err.message;
+  }
+});
+
+
+loadUsers();
+</script>
+
+</body>
+</html>

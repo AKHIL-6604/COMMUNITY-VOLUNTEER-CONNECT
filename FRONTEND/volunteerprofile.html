@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Volunteer Profile</title>
+  <style>
+    body { font-family: Arial, sans-serif; background:#f4f7fb; margin:0; padding:20px; }
+    .wrap { max-width:600px; margin:40px auto; background:#fff; padding:20px; border-radius:8px; box-shadow:0 6px 18px rgba(2,6,23,0.06); }
+    h2 { text-align:center; margin-top:0; color:#2b6cb0; }
+    .info p { margin:8px 0; font-size:16px; }
+    .info span { font-weight:bold; color:#2b6cb0; }
+    button { margin-top:16px; padding:10px 15px; background:#2b6cb0; color:#fff; border:none; border-radius:4px; cursor:pointer; }
+    button:hover { background:#1e4e8c; }
+    .top-bar { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+    .signout-btn { background:#e53e3e; color:white; border:none; border-radius:4px; padding:6px 12px; cursor:pointer; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top-bar">
+      <h2>My Profile</h2>
+      <button id="signOutBtn" class="signout-btn">Sign Out</button>
+    </div>
+
+    <div class="info">
+      <p><span>Name:</span> <span id="name"></span></p>
+      <p><span>Email:</span> <span id="email"></span></p>
+      <p><span>Phone:</span> <span id="phone"></span></p>
+      <p><span>Age:</span> <span id="age"></span></p>
+      <p><span>Gender:</span> <span id="gender"></span></p>
+      <p><span>Location:</span> <span id="location"></span></p>
+      <p><span>Full Address:</span> <span id="address"></span></p>
+      <p><span>Skills:</span> <span id="skills"></span></p>
+    </div>
+
+    <button onclick="location.href='editvolunteerprofile.html'">Edit Profile</button>
+  </div>
+
+  <script>
+    const API = "http://localhost:5000";
+    const token = localStorage.getItem("token");
+    if(!token){ alert("Please log in first!"); location.href="login.html"; }
+
+
+    document.getElementById("signOutBtn").onclick = () => {
+      localStorage.removeItem("token");
+      location.href = "index.html";
+    };
+
+    async function loadProfile(){
+      try{
+        const res = await fetch(`${API}/me`, { headers:{ "Authorization":"Bearer "+token } });
+        const user = await res.json();
+
+        document.getElementById("name").innerText = user.name || "";
+        document.getElementById("email").innerText = user.email || "";
+        document.getElementById("phone").innerText = user.phone || "";
+        document.getElementById("age").innerText = user.age || "";
+        document.getElementById("gender").innerText = user.gender || "";
+        document.getElementById("location").innerText = user.location || "";
+        document.getElementById("address").innerText = user.address || "";
+
+        document.getElementById("skills").innerText = user.skills || "";
+      }catch(err){
+        console.error(err);
+        alert("Error loading profile");
+      }
+    }
+
+    loadProfile();
+  </script>
+</body>
+</html>
